@@ -1,0 +1,202 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aydin's Webhook Sender</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #0a0e27;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #eee, transparent),
+                radial-gradient(2px 2px at 60px 70px, rgba(255,255,255,0.8), transparent),
+                radial-gradient(1px 1px at 50px 50px, #fff, transparent),
+                radial-gradient(1px 1px at 20px 40px, rgba(255,255,255,0.6), transparent),
+                radial-gradient(2px 2px at 90px 40px, rgba(255,255,255,0.4), transparent),
+                radial-gradient(1px 1px at 130px 80px, #fff, transparent),
+                radial-gradient(1px 1px at 160px 30px, rgba(255,255,255,0.6), transparent);
+            background-size: 200px 200px;
+            background-position: 0 0, 40px 60px, 130px 270px, 70px 100px, 20px 200px, 150px 150px, 100px 50px;
+            animation: galaxy 20s linear infinite;
+            position: relative;
+        }
+
+        @keyframes galaxy {
+            from { background-position: 0 0, 40px 60px, 130px 270px, 70px 100px, 20px 200px, 150px 150px, 100px 50px; }
+            to { background-position: 200px 200px, 240px 260px, 330px 470px, 270px 300px, 220px 400px, 350px 350px, 300px 250px; }
+        }
+
+        .top-left-image {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 55px;
+            height: 55px;
+            z-index: 1000;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 2rem;
+            font-size: 1.8rem;
+        }
+
+        button {
+            background: linear-gradient(135deg, #ff4444 0%, #ff8800 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 68, 68, 0.5);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            margin-top: 1.5rem;
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .status.sending {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <img src="https://tse3.mm.bing.net/th/id/OIP.cvg_MdgYsY9-fKD5eV8SpgHaE5?rs=1&pid=ImgDetMain&o=7&rm=3" alt="Logo" class="top-left-image">
+    <div class="container">
+        <h1>Aydin's Webhook Sender</h1>
+        <button id="sendButton" onclick="sendMessage()">Hi</button>
+        <div id="status" class="status"></div>
+    </div>
+
+    <script>
+        const webhookUrl = 'https://discord.com/api/webhooks/1443739233549287466/ox8ACHbfdS9yewKEjE4e1wD0K4kZQEelxcyt90Nvvjjy7FwX5Dkx-Q4HouXDgdhv_By9';
+        const message = `Hello! Welcome to Disco. Hook. 
+
+Below is a detailed explanation on what this is!
+
+ 
+
+What is this?
+
+At its core, Discohook is a simple message designer. You can use it to send fully customizable messages to your Discord server with the use of webhooks.
+
+Discohook Utils - complementary bot
+
+You can invite our bot here. In case you recognize that name, Discohook merged with Discohook Utils in 2024. If you have Discobot in your server, invite Discohook Utils instead for all future use.
+
+Get started
+
+To send your first webhook message, click Add Webhook at the top left of the editor.
+
+You'll be prompted to put in the URL of a webhook you have already created, or make a new one on the spot with Create Webhook.
+
+If you create a new webhook with this button, you'll be able to add buttons to your message as well.
+
+Finish up by clicking Add Webhook inside the prompt.
+
+You should now see your webhook name & avatar at the top of the editor. If you would like to edit this webhook, click the pencil icon. To change the name/avatar for just one message, use the Profile section of the editor.
+
+Now click Send. Choose which messages you would like to send with your webhook (they are all enabled by default).`;
+
+        function sendMessage() {
+            const button = document.getElementById('sendButton');
+            const status = document.getElementById('status');
+
+            // Disable button and show sending status
+            button.disabled = true;
+            status.className = 'status sending';
+            status.textContent = 'Sending message...';
+
+            // Send POST request to Discord webhook
+            fetch(webhookUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    content: message
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    status.className = 'status success';
+                    status.textContent = 'Message sent successfully!';
+                } else {
+                    throw new Error('Failed to send message');
+                }
+            })
+            .catch(error => {
+                status.className = 'status error';
+                status.textContent = 'Error: Failed to send message. ' + error.message;
+            })
+            .finally(() => {
+                // Re-enable button after 2 seconds
+                setTimeout(() => {
+                    button.disabled = false;
+                    status.className = 'status';
+                    status.textContent = '';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
